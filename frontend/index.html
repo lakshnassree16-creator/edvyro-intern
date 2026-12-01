@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201b2c">
+  <meta name="description" content="FirstStep is a full-stack internship board built with HTML, CSS, JavaScript, Express.js, and Supabase PostgreSQL.">
+  <title>FirstStep — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <nav class="nav-shell wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-label="FirstStep home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu-wrap">
+          ☰
+        </button>
+      </div>
+
+      <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <ul class="nav-links">
+          <li><a class="nav-link is-active" href="index.html" aria-current="page">Home</a></li>
+          <li><a class="nav-link" href="internships.html">Browse Internships</a></li>
+          <li><a class="nav-link" href="add-internship.html">Add Internship</a></li>
+          <li><a class="nav-link" href="manage-internships.html">Manage Internships</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-enter">
+    <section class="hero">
+      <div class="hero-orb orb-one" aria-hidden="true"></div>
+      <div class="hero-orb orb-two" aria-hidden="true"></div>
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1>Small steps.<br><span>Big beginnings.</span></h1>
+          <p class="hero-description">
+            Explore beginner-friendly internship opportunities, filter by technical domain, register your interest, and manage listings backed by a live Node.js, Express, and PostgreSQL REST API.
+          </p>
+          <div class="hero-actions">
+            <a class="hero-button" href="internships.html">Browse Internships <span aria-hidden="true">→</span></a>
+            <a class="hero-button-secondary" href="add-internship.html">Add Internship <span aria-hidden="true">+</span></a>
+          </div>
+          <div class="hero-proof">
+            <span class="proof-avatars" aria-hidden="true"><i>F</i><i>U</i><i>D</i></span>
+            <span>Made for curious minds and first experiences</span>
+          </div>
+        </div>
+
+        <div class="hero-visual-stack">
+          <div class="hero-illustration">
+            <img src="assets/images/hero-learning.jpg" alt="Two students collaborating with a laptop and interface cards while starting their tech internship journey" width="800" height="600">
+          </div>
+          <aside class="hero-note" aria-label="A note about getting started">
+            <span class="note-spark" aria-hidden="true">✳</span>
+            <p class="note-kicker">A NOTE TO BEGINNERS</p>
+            <p class="note-quote">You don’t need to know it all. You just need a place to start.</p>
+          </aside>
+        </div>
+      </div>
+      <div class="hero-bottom" aria-hidden="true">
+        <span>LEARN BY DOING</span>
+        <span>BUILD WITH PURPOSE</span>
+        <span>GROW EVERY DAY</span>
+      </div>
+    </section>
+
+    <section class="stats-section wrap" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="skip-link">Board Statistics</h2>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <p class="stat-label">LIVE LISTINGS</p>
+          <p class="stat-value" id="stat-total-internships">…</p>
+          <p class="stat-meta">Stored in Supabase PostgreSQL</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">TOTAL OPENINGS</p>
+          <p class="stat-value" id="stat-total-openings">…</p>
+          <p class="stat-meta">Across all sample internships</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">POPULAR DOMAINS</p>
+          <p class="stat-value" id="stat-domains-count">…</p>
+          <div class="domain-pills" id="stat-domain-pills" aria-label="Active internship domains"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="opportunities wrap" aria-labelledby="featured-title">
+      <div class="featured-banner">
+        <div>
+          <p class="section-kicker">FEATURED OPPORTUNITIES</p>
+          <h2 id="featured-title" style="font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -0.05em; font-size: clamp(2rem, 4vw, 2.9rem); margin: 0;">
+            Latest on <span style="color: var(--plum-accent);">FirstStep.</span>
+          </h2>
+          <p class="section-intro">Inspect full internship descriptions or register your interest directly from any featured card.</p>
+          <div class="form-actions" style="margin-top: 16px;">
+            <a class="btn-secondary" href="internships.html">View all internships →</a>
+          </div>
+        </div>
+        <div class="visual-frame featured-banner-img">
+          <img src="assets/images/browse-opportunities.jpg" alt="Illustration of an internship board window with magnifying glass and growth steps" loading="lazy" width="600" height="450">
+        </div>
+      </div>
+
+      <div id="featured-error" class="state-panel error-panel" role="alert" hidden>
+        <span class="state-symbol" aria-hidden="true">!</span>
+        <div>
+          <h3>Could not reach the API server.</h3>
+          <p>Start the Express backend on port 5000 and refresh to see live PostgreSQL records.</p>
+        </div>
+        <button id="home-retry-btn" class="state-action" type="button">Try again ↗</button>
+      </div>
+
+      <div id="featured-empty" class="state-panel empty-panel" role="status" hidden>
+        <span class="empty-art" aria-hidden="true">✳</span>
+        <h3>No internships posted yet.</h3>
+        <p>Add the first demonstration internship record using the form.</p>
+        <a class="btn-primary" href="add-internship.html">Add Internship</a>
+      </div>
+
+      <div id="featured-list" class="cards-grid" aria-label="Featured internship cards">
+        <p class="loading-state">Loading featured internships<span class="loading-dots">...</span></p>
+      </div>
+
+      <p class="data-note"><span aria-hidden="true">✳</span> Sample internship records are fictional demonstration data created for learning purposes.</p>
+    </section>
+
+    <section class="how-section" aria-labelledby="how-title">
+      <div class="wrap how-inner">
+        <div>
+          <p class="section-kicker">HOW FIRSTSTEP WORKS</p>
+          <h2 id="how-title">Every expert was<br><span>once a beginner.</span></h2>
+        </div>
+        <div class="how-steps">
+          <article class="how-step">
+            <span>01</span>
+            <div>
+              <h3>Explore Opportunities</h3>
+              <p>Search by title, company, skills, or location and filter across technical domains with server-side pagination.</p>
+            </div>
+          </article>
+          <article class="how-step">
+            <span>02</span>
+            <div>
+              <h3>View Details &amp; Register</h3>
+              <p>Inspect full descriptions, work mode, and openings, then submit a quick registration of interest.</p>
+            </div>
+          </article>
+          <article class="how-step">
+            <span>03</span>
+            <div>
+              <h3>Add &amp; Manage Safely</h3>
+              <p>Publish new sample opportunities, update existing details, and delete entries safely with confirmation dialogs.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark footer-mark" href="index.html">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="internships.html">Browse Internships</a>
+        <a href="add-internship.html">Add Internship</a>
+        <a href="manage-internships.html">Manage Internships</a>
+        <a href="about.html">About</a>
+      </nav>
+      <p class="footer-copy">FirstStep Educational Full-Stack Project • Fictional demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201b2c">
+  <meta name="description" content="Add a new sample internship record to PostgreSQL using the FirstStep REST API.">
+  <title>FirstStep — Add Internship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/add-internship.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to add internship form</a>
+
+  <header class="topbar">
+    <nav class="nav-shell wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-label="FirstStep home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu-wrap">
+          ☰
+        </button>
+      </div>
+
+      <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="internships.html">Browse Internships</a></li>
+          <li><a class="nav-link is-active" href="add-internship.html" aria-current="page">Add Internship</a></li>
+          <li><a class="nav-link" href="manage-internships.html">Manage Internships</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-enter">
+    <section class="page-banner">
+      <div class="wrap page-banner-inner">
+        <div>
+          <p class="section-kicker">POST /api/internships</p>
+          <h1>Add an <span>Internship.</span></h1>
+          <p class="page-banner-desc">Create a new demonstration internship record. Every field is validated on both the browser and the Express API before saving to PostgreSQL.</p>
+        </div>
+        <a class="btn-secondary" href="manage-internships.html">Go to Manage Internships →</a>
+      </div>
+    </section>
+
+    <section class="page-section wrap">
+      <div id="form-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <div class="form-layout">
+        <form id="add-internship-form" class="form-card" novalidate>
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="title">Internship Title *</label>
+              <input id="title" name="title" type="text" required minlength="2" maxlength="150" placeholder="e.g., Backend Engineering Intern">
+            </div>
+
+            <div class="field-group">
+              <label for="company">Company Name *</label>
+              <input id="company" name="company" type="text" required minlength="2" maxlength="150" placeholder="e.g., Northstar Studio">
+            </div>
+
+            <div class="field-group">
+              <label for="domain">Domain *</label>
+              <input id="domain" name="domain" type="text" list="domain-suggestions" required minlength="2" maxlength="100" placeholder="e.g., Full Stack Development">
+              <datalist id="domain-suggestions">
+                <option value="Full Stack Development"></option>
+                <option value="UI/UX"></option>
+                <option value="Data Analytics"></option>
+                <option value="Cyber Security"></option>
+                <option value="Cloud &amp; DevOps"></option>
+              </datalist>
+            </div>
+
+            <div class="field-group">
+              <label for="location">Location *</label>
+              <input id="location" name="location" type="text" required minlength="2" maxlength="120" placeholder="e.g., Bengaluru or India">
+            </div>
+
+            <div class="field-group">
+              <label for="mode">Work Mode *</label>
+              <select id="mode" name="mode" required>
+                <option value="">Select mode…</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="On-site">On-site</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="duration">Duration *</label>
+              <input id="duration" name="duration" type="text" required minlength="2" maxlength="60" placeholder="e.g., 3 Months">
+            </div>
+
+            <div class="field-group">
+              <label for="openings">Number of Openings *</label>
+              <input id="openings" name="openings" type="number" min="1" max="1000" step="1" required placeholder="e.g., 2">
+            </div>
+
+            <div class="field-group">
+              <label for="skills">Required Skills *</label>
+              <input id="skills" name="skills" type="text" required placeholder="e.g., Node.js, Express, PostgreSQL">
+              <span class="field-hint">Separate multiple skills with commas.</span>
+            </div>
+
+            <div class="field-group full-width">
+              <label for="description">Internship Description *</label>
+              <textarea id="description" name="description" required minlength="10" maxlength="2000" placeholder="Describe what a student will learn and build during this internship…"></textarea>
+              <span class="field-hint" id="description-count">0 / 2000 characters</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="submit-internship-btn" class="btn-primary" type="submit">Save Internship</button>
+            <button class="btn-secondary" type="reset">Clear Form</button>
+          </div>
+        </form>
+
+        <aside class="tips-card" aria-label="Validation guidelines">
+          <h2>Validation Checklist</h2>
+          <ul class="tips-list">
+            <li>Title, company, domain, location, and duration are all required.</li>
+            <li>Work mode must be <strong>Remote</strong>, <strong>Hybrid</strong>, or <strong>On-site</strong>.</li>
+            <li>Openings must be a positive whole number (1 or more).</li>
+            <li>Enter at least one skill separated by commas.</li>
+            <li>Description should be at least 10 characters long.</li>
+            <li>Use fictional company names for demonstration records.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark footer-mark" href="index.html">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="internships.html">Browse Internships</a>
+        <a href="add-internship.html">Add Internship</a>
+        <a href="manage-internships.html">Manage Internships</a>
+        <a href="about.html">About</a>
+      </nav>
+      <p class="footer-copy">FirstStep Educational Full-Stack Project • Fictional demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>

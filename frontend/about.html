@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201b2c">
+  <meta name="description" content="Learn about the FirstStep internship discovery and management platform, how it works, and the full-stack technologies behind it.">
+  <title>FirstStep — About</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to about content</a>
+
+  <header class="topbar">
+    <nav class="nav-shell wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-label="FirstStep home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu-wrap">
+          ☰
+        </button>
+      </div>
+
+      <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="internships.html">Browse Internships</a></li>
+          <li><a class="nav-link" href="add-internship.html">Add Internship</a></li>
+          <li><a class="nav-link" href="manage-internships.html">Manage Internships</a></li>
+          <li><a class="nav-link is-active" href="about.html" aria-current="page">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-enter">
+    <section class="page-banner">
+      <div class="wrap banner-visual">
+        <div>
+          <p class="section-kicker">ABOUT THE PLATFORM</p>
+          <h1>About <span>FirstStep.</span></h1>
+          <p class="page-banner-desc">
+            FirstStep is an internship discovery and management platform designed to help users explore internship opportunities across different technical and creative domains.
+          </p>
+          <div class="form-actions" style="margin-top: 18px;">
+            <a class="btn-primary" href="internships.html">Browse Internships →</a>
+            <a class="btn-secondary" href="add-internship.html">Add Internship</a>
+          </div>
+        </div>
+        <div class="visual-frame banner-thumb">
+          <img src="assets/images/about-platform.jpg" alt="Illustration showing connected frontend cards, API nodes, and PostgreSQL database cylinders" width="800" height="600">
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section wrap">
+      <div class="about-stack">
+        <div class="about-grid">
+          <article class="docs-card">
+            <h2>About FirstStep</h2>
+            <p>
+              FirstStep is an internship discovery and management platform designed to make finding early-career learning opportunities straightforward and approachable. Users can explore roles across domains such as Full Stack Development, UI/UX, Data Analytics, Cyber Security, and Cloud &amp; DevOps.
+            </p>
+            <p style="margin-bottom: 0; color: var(--muted);">
+              Note: All listings on this demonstration board are sample records for educational use and do not represent live recruitment vacancies.
+            </p>
+          </article>
+
+          <article class="docs-card">
+            <h2>What the Platform Offers</h2>
+            <ul class="tips-list">
+              <li>Browse internship opportunities in a responsive card grid.</li>
+              <li>Search internships by keywords across titles, companies, skills, and locations.</li>
+              <li>Filter opportunities quickly by technical domain.</li>
+              <li>View detailed internship information including work mode, duration, and openings.</li>
+              <li>Register interest in a selected internship through a validated registration form.</li>
+              <li>Add, edit, and safely delete internship records with persistent storage.</li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="docs-card">
+          <h2>How It Works</h2>
+          <p style="margin-bottom: 6px; color: var(--muted);">Exploring opportunities on FirstStep follows four simple steps:</p>
+          <div class="about-steps-grid">
+            <div class="about-step-box">
+              <span>STEP 01</span>
+              <h3>Browse Internships</h3>
+              <p>Open the board to view paginated internship opportunities across multiple fields.</p>
+            </div>
+            <div class="about-step-box">
+              <span>STEP 02</span>
+              <h3>View Details</h3>
+              <p>Select <strong>View More Info</strong> on any card to read the complete role description and requirements.</p>
+            </div>
+            <div class="about-step-box">
+              <span>STEP 03</span>
+              <h3>Register Interest</h3>
+              <p>Use the <strong>Register</strong> button to record your name, email, and relevant skills for a chosen role.</p>
+            </div>
+            <div class="about-step-box">
+              <span>STEP 04</span>
+              <h3>Explore by Skills</h3>
+              <p>Filter by domain or search specific skills to discover roles aligned with what you are learning.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="about-grid">
+          <article class="docs-card">
+            <h2>Technology Behind the Platform</h2>
+            <p style="color: var(--muted);">FirstStep connects a lightweight multi-page frontend to a structured REST API and relational database:</p>
+            <div class="tech-grid" aria-label="Technologies used">
+              <span class="tech-badge">HTML</span>
+              <span class="tech-badge">CSS</span>
+              <span class="tech-badge">JavaScript</span>
+              <span class="tech-badge">Node.js</span>
+              <span class="tech-badge">Express.js</span>
+              <span class="tech-badge">PostgreSQL</span>
+              <span class="tech-badge">Supabase</span>
+            </div>
+          </article>
+
+          <article class="docs-card">
+            <h2>Project Purpose</h2>
+            <p>
+              FirstStep is an educational full-stack web application developed to demonstrate semantic frontend development, responsive layouts, Light/Dark theme persistence, predictable REST API contracts, input validation, server-side pagination, and persistent CRUD operations with PostgreSQL.
+            </p>
+            <p style="margin-bottom: 0; color: var(--muted);">
+              Registering interest on this site records demonstration entries in the database and does not guarantee internship selection or employment.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark footer-mark" href="index.html">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="internships.html">Browse Internships</a>
+        <a href="add-internship.html">Add Internship</a>
+        <a href="manage-internships.html">Manage Internships</a>
+        <a href="about.html">About</a>
+      </nav>
+      <p class="footer-copy">FirstStep Educational Full-Stack Project • Fictional demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>

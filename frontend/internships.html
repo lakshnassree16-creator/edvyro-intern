@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201b2c">
+  <meta name="description" content="Browse, search, filter, view details, and register interest for internships on FirstStep.">
+  <title>FirstStep — Browse Internships</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/internships.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to internship listings</a>
+
+  <header class="topbar">
+    <nav class="nav-shell wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-label="FirstStep home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu-wrap">
+          ☰
+        </button>
+      </div>
+
+      <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link is-active" href="internships.html" aria-current="page">Browse Internships</a></li>
+          <li><a class="nav-link" href="add-internship.html">Add Internship</a></li>
+          <li><a class="nav-link" href="manage-internships.html">Manage Internships</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-enter">
+    <section class="page-banner">
+      <div class="wrap banner-visual">
+        <div>
+          <p class="section-kicker">THE OPPORTUNITY BOARD</p>
+          <h1>Find your <span>first step.</span></h1>
+          <p class="page-banner-desc">
+            Search by title, company, skills, or location, filter by domain, inspect full internship details, or register your interest.
+          </p>
+        </div>
+        <div class="visual-frame banner-thumb">
+          <img src="assets/images/browse-opportunities.jpg" alt="Stylized browser window showing internship cards and search magnifying glass" loading="lazy" width="600" height="450">
+        </div>
+      </div>
+    </section>
+
+    <section class="opportunities wrap" aria-labelledby="board-filters-title">
+      <h2 id="board-filters-title" class="skip-link">Search and Filter Internships</h2>
+
+      <form class="filter-panel" id="filter-form" role="search">
+        <div class="search-control">
+          <label for="search-input">What are you looking for?</label>
+          <div class="input-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search-input" name="search" type="search" placeholder="Title, company, skill, location…" autocomplete="off">
+            <kbd>/</kbd>
+          </div>
+        </div>
+        <div class="select-control">
+          <label for="domain-filter">Explore a field</label>
+          <select id="domain-filter" name="domain">
+            <option value="all">All domains</option>
+          </select>
+        </div>
+        <button class="reset-button" type="reset">Reset <span aria-hidden="true">↺</span></button>
+      </form>
+
+      <div class="quick-filter-area">
+        <span class="quick-label">QUICK PICKS</span>
+        <div class="quick-filters" id="quick-filters" aria-label="Quick domain filters">
+          <button class="quick-chip is-active" type="button" data-domain="all" aria-pressed="true">All roles</button>
+        </div>
+        <p class="result-count" id="result-count" aria-live="polite">Loading opportunities…</p>
+      </div>
+
+      <div id="error-state" class="state-panel error-panel" role="alert" hidden>
+        <span class="state-symbol" aria-hidden="true">!</span>
+        <div>
+          <h3>We hit a little roadblock.</h3>
+          <p id="error-message">The opportunity list couldn’t load. Check your connection and try again.</p>
+        </div>
+        <button id="retry-button" class="state-action" type="button">Try again ↗</button>
+      </div>
+
+      <div id="empty-state" class="state-panel empty-panel" role="status" hidden>
+        <span class="empty-art" aria-hidden="true">⌕</span>
+        <h3>No matches just yet.</h3>
+        <p>Try a different search keyword or explore another domain.</p>
+        <button id="empty-reset" class="text-action" type="button">Clear all filters ↗</button>
+      </div>
+
+      <div id="internship-list" class="cards-grid" aria-label="Internship listings">
+        <p class="loading-state">Finding opportunities<span class="loading-dots">...</span></p>
+      </div>
+
+      <div id="pagination" class="pagination" hidden>
+        <p id="pagination-info" class="pagination-info"></p>
+        <div id="pagination-controls" class="pagination-controls" aria-label="Pagination controls"></div>
+      </div>
+
+      <p class="data-note"><span aria-hidden="true">✳</span> These are fictional sample opportunities provided for this learning platform, not live vacancies.</p>
+    </section>
+  </main>
+
+  <!-- View More Info Modal -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker" id="detail-domain" style="margin-bottom: 6px;"></p>
+          <h2 id="detail-title">Internship Details</h2>
+          <p id="detail-company" class="company-name" style="margin-top: 4px;"></p>
+        </div>
+        <button class="modal-close" type="button" data-close-detail aria-label="Close details">✕</button>
+      </div>
+
+      <div class="modal-meta-grid">
+        <div class="modal-meta-item">
+          <span>Work Mode</span>
+          <strong id="detail-mode">—</strong>
+        </div>
+        <div class="modal-meta-item">
+          <span>Location</span>
+          <strong id="detail-location">—</strong>
+        </div>
+        <div class="modal-meta-item">
+          <span>Duration</span>
+          <strong id="detail-duration">—</strong>
+        </div>
+        <div class="modal-meta-item">
+          <span>Openings</span>
+          <strong id="detail-openings">—</strong>
+        </div>
+      </div>
+
+      <p class="modal-description" id="detail-description"></p>
+
+      <div>
+        <p class="section-kicker" style="margin-bottom: 8px;">REQUIRED SKILLS</p>
+        <div class="skills" id="detail-skills"></div>
+      </div>
+
+      <p class="data-note" style="margin-top: 16px;">Last updated: <span id="detail-updated">—</span></p>
+
+      <div class="modal-footer">
+        <a id="detail-edit-link" class="btn-secondary" href="manage-internships.html">Edit in Manage</a>
+        <button id="detail-register-btn" class="btn-primary" type="button">Register</button>
+        <button class="btn-secondary" type="button" data-close-detail>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Interest Modal -->
+  <div id="register-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="register-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker" style="margin-bottom: 6px;">REGISTER INTEREST</p>
+          <h2 id="register-modal-title">Register for Internship</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-register aria-label="Close registration dialog">✕</button>
+      </div>
+
+      <div class="selected-role-box">
+        <strong id="register-role-title">Selected Internship</strong>
+        <span id="register-role-meta">Company • Domain • Mode</span>
+      </div>
+
+      <div id="register-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="applicant-name">Your Name *</label>
+            <input id="applicant-name" name="applicant_name" type="text" required minlength="2" maxlength="120" placeholder="Enter your full name">
+          </div>
+
+          <div class="field-group">
+            <label for="applicant-email">Email Address *</label>
+            <input id="applicant-email" name="applicant_email" type="email" required maxlength="180" placeholder="you@example.com">
+          </div>
+
+          <div class="field-group full-width">
+            <label for="relevant-skills">Relevant Skills *</label>
+            <input id="relevant-skills" name="relevant_skills" type="text" required maxlength="300" placeholder="e.g., HTML, CSS, JavaScript, SQL">
+            <span class="field-hint">List the skills you are bringing or learning for this role.</span>
+          </div>
+
+          <div class="field-group full-width">
+            <label for="register-note">Short Note (Optional)</label>
+            <textarea id="register-note" name="note" maxlength="1000" placeholder="Briefly share why you are interested in exploring this opportunity…"></textarea>
+          </div>
+        </div>
+
+        <p class="data-note" style="margin-top: 12px;">
+          <span aria-hidden="true">✳</span> Demonstration platform notice: submitting this form records your interest for learning purposes and does not guarantee selection or employment.
+        </p>
+
+        <div class="modal-footer">
+          <button class="btn-secondary" type="button" data-close-register>Cancel</button>
+          <button id="register-submit-btn" class="btn-primary" type="submit">Submit Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark footer-mark" href="index.html">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="internships.html">Browse Internships</a>
+        <a href="add-internship.html">Add Internship</a>
+        <a href="manage-internships.html">Manage Internships</a>
+        <a href="about.html">About</a>
+      </nav>
+      <p class="footer-copy">FirstStep Educational Full-Stack Project • Fictional demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>
