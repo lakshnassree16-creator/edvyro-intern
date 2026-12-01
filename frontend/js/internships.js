@@ -159,7 +159,7 @@
       elements.count.textContent = "Opportunities unavailable";
       if (elements.errorText) {
         elements.errorText.textContent =
-          "Make sure the backend API server is running on http://localhost:5000 and connected to PostgreSQL.";
+          "Unable to reach the internship API server. Please check your connection and try again.";
       }
       elements.error.hidden = false;
     }

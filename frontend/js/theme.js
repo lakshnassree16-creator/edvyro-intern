@@ -2,8 +2,18 @@
 
 (function () {
   const THEME_STORAGE_KEY = "firststep-theme";
-  const DEFAULT_API_BASE = "http://localhost:5000/api";
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function getApiBaseUrl() {
+    const fromAppConfig =
+      window.APP_CONFIG && typeof window.APP_CONFIG.API_BASE_URL === "string"
+        ? window.APP_CONFIG.API_BASE_URL.trim()
+        : "";
+    const fromOverride =
+      typeof window.FIRSTSTEP_API_URL === "string" ? window.FIRSTSTEP_API_URL.trim() : "";
+    const resolved = (fromOverride || fromAppConfig).replace(/\/+$/, "");
+    return resolved;
+  }
 
   const ACCENTS = [
     { accent: "#d8f36a", mark: "#edf4d2" },
@@ -90,7 +100,15 @@
   }
 
   async function apiRequest(endpoint, options = {}) {
-    const baseUrl = window.FIRSTSTEP_API_URL || DEFAULT_API_BASE;
+    const baseUrl = getApiBaseUrl();
+    if (!baseUrl) {
+      const configError = new Error(
+        "API_BASE_URL is not configured. Set API_BASE_URL in deployment settings or frontend/js/config.js."
+      );
+      configError.status = 0;
+      configError.errors = [];
+      throw configError;
+    }
     const url = `${baseUrl}${endpoint}`;
     const config = {
       headers: {
@@ -340,7 +358,7 @@
   }
 
   window.FirstStep = {
-    API_BASE_URL: DEFAULT_API_BASE,
+    getApiBaseUrl,
     apiRequest,
     createInternshipCard,
     formatDate,

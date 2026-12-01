@@ -9,20 +9,29 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 /**
- * Configure CORS to allow the frontend origin defined in CLIENT_URL
- * as well as common local development servers (Live Server / Python http.server).
+ * Configure CORS to allow the frontend origin(s) defined in CLIENT_URL
+ * (with trailing slashes stripped) and localhost dev origins in non-production.
  */
-const configuredOrigins = (process.env.CLIENT_URL || "http://localhost:5500")
+function normalizeOrigin(origin) {
+  return origin.trim().replace(/\/+$/, "");
+}
+
+const isProduction =
+  process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+
+const configuredOrigins = (process.env.CLIENT_URL || "")
   .split(",")
-  .map((origin) => origin.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
-const defaultDevOrigins = [
-  "http://localhost:5500",
-  "http://127.0.0.1:5500",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000"
-];
+const defaultDevOrigins = isProduction
+  ? []
+  : [
+      "http://localhost:5500",
+      "http://127.0.0.1:5500",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000"
+    ];
 
 const allowedOrigins = new Set([...configuredOrigins, ...defaultDevOrigins]);
 
@@ -30,7 +39,10 @@ app.use(
   cors({
     origin(origin, callback) {
       // Allow requests with no Origin header (e.g., curl, Postman, server-to-server)
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      if (allowedOrigins.has(normalizeOrigin(origin))) {
         return callback(null, true);
       }
       return callback(null, false);
@@ -81,7 +93,7 @@ app.use(errorHandler);
 
 if (require.main === module) {
   app.listen(PORT, async () => {
-    console.log(`FirstStep API server listening on http://localhost:${PORT}`);
+    console.log(`FirstStep API server listening on port ${PORT}`);
     await db.testConnection();
   });
 }

@@ -64,12 +64,15 @@ responsive-internship-board/
 │   │   └── style.css
 │   │
 │   ├── js/
+│   │   ├── config.js
 │   │   ├── main.js
 │   │   ├── internships.js
 │   │   ├── add-internship.js
 │   │   ├── manage-internships.js
 │   │   └── theme.js
 │   │
+│   ├── build-config.js
+│   ├── vercel.json
 │   └── assets/
 │       ├── images/
 │       │   ├── hero-learning.jpg
@@ -444,11 +447,16 @@ Add your verified screenshots to `screenshots/` after running the project with y
 
 ---
 
-## 17. Deployment Instructions
+## 17. Deployment Instructions (Vercel + Render + Supabase)
 
-1. **Database:** Keep your PostgreSQL database on Supabase and run `database/schema.sql` + `database/seed.sql`.
-2. **Backend:** Deploy `backend/` to a Node.js host (such as Render or Railway), configure `PORT`, `DATABASE_URL`, and `CLIENT_URL` (set to your deployed frontend origin).
-3. **Frontend:** Deploy `frontend/` as a static site on Vercel, Netlify, or GitHub Pages, and set `window.FIRSTSTEP_API_URL` (or update `DEFAULT_API_BASE` in `frontend/js/theme.js`) to your deployed backend `/api` URL.
+1. **Database (Supabase):** Run `database/schema.sql` and `database/seed.sql` in the Supabase SQL Editor and copy your PostgreSQL connection URI.
+2. **Backend (Render):**
+   - Create a **Web Service** with **Root Directory** = `backend`, **Build Command** = `npm install`, **Start Command** = `npm start`.
+   - Set environment variables: `DATABASE_URL` (Supabase URI), `CLIENT_URL` (your Vercel frontend URL, e.g., `https://your-app.vercel.app`), and `NODE_ENV=production`.
+3. **Frontend (Vercel):**
+   - Import the repository with **Root Directory** = `frontend` (`frontend/vercel.json` runs `node build-config.js` and outputs `.`).
+   - Add environment variable `API_BASE_URL` = `https://your-backend-service.onrender.com/api` and deploy.
+   - `frontend/build-config.js` writes `API_BASE_URL` into `frontend/js/config.js` during the Vercel build without modifying local development behavior.
 
 ---
 
