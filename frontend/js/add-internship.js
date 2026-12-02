@@ -7,7 +7,28 @@
   const descInput = document.querySelector("#description");
   const charCount = document.querySelector("#description-count");
 
+  const formLayout = document.querySelector(".form-layout");
+
   if (!form) return;
+
+  (async function guardAdminAccess() {
+    if (formLayout) formLayout.hidden = true;
+    const authCheck = await window.FirstStep.requirePageRole("admin", {
+      loginUrl: "admin-login.html"
+    });
+    if (!authCheck.authorized) {
+      if (authCheck.reason === "forbidden") {
+        window.FirstStep.showStatusBanner(
+          statusBanner,
+          "error",
+          "Administrator access required.",
+          ["Students cannot create internship listings. Please return to Browse Internships or My Dashboard."]
+        );
+      }
+      return;
+    }
+    if (formLayout) formLayout.hidden = false;
+  })();
 
   function updateCharCount() {
     if (!descInput || !charCount) return;

@@ -2,7 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const db = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
 const internshipRoutes = require("./routes/internshipRoutes");
+const applicationRoutes = require("./routes/applicationRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -47,8 +49,8 @@ app.use(
       }
       return callback(null, false);
     },
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type"]
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
@@ -61,13 +63,23 @@ app.get("/", (req, res) => {
     data: {
       endpoints: [
         "GET /api/health",
+        "POST /api/auth/signup",
+        "POST /api/auth/login",
+        "POST /api/auth/admin/login",
+        "POST /api/auth/refresh",
+        "POST /api/auth/logout",
+        "GET /api/auth/me",
         "GET /api/internships",
         "GET /api/internships/meta",
         "GET /api/internships/:id",
-        "POST /api/internships",
-        "PUT /api/internships/:id",
-        "DELETE /api/internships/:id",
-        "POST /api/internships/:id/register"
+        "POST /api/internships (admin)",
+        "PUT /api/internships/:id (admin)",
+        "DELETE /api/internships/:id (admin)",
+        "POST /api/internships/:id/register (student)",
+        "POST /api/applications (student)",
+        "GET /api/applications/my (student)",
+        "GET /api/applications (admin)",
+        "PATCH /api/applications/:id/status (admin)"
       ]
     }
   });
@@ -86,7 +98,9 @@ app.get("/api/health", async (req, res, next) => {
   }
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/internships", internshipRoutes);
+app.use("/api/applications", applicationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

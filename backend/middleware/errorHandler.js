@@ -32,6 +32,14 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err.code === "SUPABASE_AUTH_NOT_CONFIGURED") {
+    return res.status(503).json({
+      success: false,
+      message: "Authentication service configuration is incomplete.",
+      errors: [err.message]
+    });
+  }
+
   return res.status(500).json({
     success: false,
     message: "Internal server error",

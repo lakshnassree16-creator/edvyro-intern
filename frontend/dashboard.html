@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201b2c">
+  <meta name="description" content="Student dashboard to view your submitted FirstStep internship applications and track their statuses.">
+  <title>FirstStep — My Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/theme.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to student dashboard</a>
+
+  <header class="topbar">
+    <nav class="nav-shell wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-label="FirstStep home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+
+      <div class="nav-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Light mode</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu-wrap">
+          ☰
+        </button>
+      </div>
+
+      <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="internships.html">Browse Internships</a></li>
+          <li><a class="nav-link is-active" href="dashboard.html" aria-current="page">My Dashboard</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="page-enter">
+    <section class="page-banner">
+      <div class="wrap page-banner-inner">
+        <div>
+          <p class="section-kicker">STUDENT DASHBOARD</p>
+          <h1>My <span>Applications.</span></h1>
+          <p id="student-welcome" class="page-banner-desc">Loading your student profile…</p>
+        </div>
+        <a class="btn-primary" href="internships.html">Browse Internships →</a>
+      </div>
+    </section>
+
+    <section class="page-section wrap">
+      <div id="dashboard-error" class="state-panel error-panel" role="alert" hidden>
+        <span class="state-symbol" aria-hidden="true">!</span>
+        <div>
+          <h3>Unable to load your applications.</h3>
+          <p id="dashboard-error-text">Please verify your connection and try again.</p>
+        </div>
+        <button id="dashboard-retry-btn" class="state-action" type="button">Try again ↗</button>
+      </div>
+
+      <div id="dashboard-content" hidden>
+        <div class="stats-grid dashboard-stats">
+          <article class="stat-card">
+            <p class="stat-label">TOTAL APPLICATIONS</p>
+            <p class="stat-value" id="stat-my-total">0</p>
+            <p class="stat-meta">Submitted from your account</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">IN PROGRESS</p>
+            <p class="stat-value" id="stat-my-review">0</p>
+            <p class="stat-meta">Pending or Under Review</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">ACCEPTED</p>
+            <p class="stat-value" id="stat-my-accepted">0</p>
+            <p class="stat-meta">Updated by administrators</p>
+          </article>
+        </div>
+
+        <div class="dashboard-toolbar">
+          <h2 style="font-family: Manrope, sans-serif; margin: 0; font-size: 1.35rem;">Application History</h2>
+          <span id="my-apps-count" class="result-count">0 applications</span>
+        </div>
+
+        <div id="my-apps-empty" class="state-panel empty-panel" role="status" hidden>
+          <span class="empty-art" aria-hidden="true">✳</span>
+          <h3>No applications submitted yet.</h3>
+          <p>Explore internships across technical domains and click Register to submit your first application.</p>
+          <a class="btn-primary" href="internships.html">Explore Internships →</a>
+        </div>
+
+        <div id="my-apps-list" class="manage-list" aria-label="My internship applications">
+          <p class="loading-state">Loading your applications<span class="loading-dots">...</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark footer-mark" href="index.html">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>firststep<span class="wordmark-period">.</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="internships.html">Browse Internships</a>
+        <a href="dashboard.html">My Dashboard</a>
+        <a href="admin-login.html">Admin Login</a>
+        <a href="about.html">About</a>
+      </nav>
+      <p class="footer-copy">FirstStep Educational Full-Stack Project • Fictional demonstration data.</p>
+    </div>
+  </footer>
+</body>
+</html>

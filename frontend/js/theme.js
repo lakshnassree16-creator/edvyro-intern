@@ -2,6 +2,7 @@
 
 (function () {
   const THEME_STORAGE_KEY = "firststep-theme";
+  const AUTH_STORAGE_KEY = "firststep-auth";
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function getApiBaseUrl() {
@@ -68,10 +69,174 @@
     }
   }
 
+  function getAuthSession() {
+    try {
+      const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setAuthSession(data) {
+    if (!data || !data.session || !data.session.access_token || !data.user) {
+      return;
+    }
+    const payload = {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token || "",
+      expires_at: data.session.expires_at || null,
+      user: data.user
+    };
+    try {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Ignore storage access errors
+    }
+    renderAuthNavigation();
+  }
+
+  function clearAuthSession() {
+    try {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch (_) {
+      // Ignore storage access errors
+    }
+    renderAuthNavigation();
+  }
+
+  function getAccessToken() {
+    const session = getAuthSession();
+    return session && typeof session.access_token === "string" ? session.access_token : "";
+  }
+
+  function getCurrentUser() {
+    const session = getAuthSession();
+    return session && session.user ? session.user : null;
+  }
+
+  function sanitizeRedirectUrl(rawUrl, fallback = "dashboard.html") {
+    if (!rawUrl || typeof rawUrl !== "string") return fallback;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return fallback;
+    if (
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("//") ||
+      trimmed.toLowerCase().startsWith("javascript:") ||
+      trimmed.toLowerCase().startsWith("data:")
+    ) {
+      return fallback;
+    }
+    return trimmed;
+  }
+
+  function currentPageFile() {
+    const parts = (window.location.pathname || "").split("/");
+    return parts[parts.length - 1] || "index.html";
+  }
+
+  function createNavLink(label, href, activePage) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.className = "nav-link";
+    a.href = href;
+    a.textContent = label;
+    if (activePage === href) {
+      a.classList.add("is-active");
+      a.setAttribute("aria-current", "page");
+    }
+    li.append(a);
+    return li;
+  }
+
+  function renderAuthNavigation() {
+    const user = getCurrentUser();
+    const role = user && user.role ? user.role : null;
+    const activePage = currentPageFile();
+
+    const navList = document.querySelector(".nav-links");
+    if (navList) {
+      navList.replaceChildren();
+      navList.append(createNavLink("Home", "index.html", activePage));
+      navList.append(createNavLink("Browse Internships", "internships.html", activePage));
+
+      if (role === "admin") {
+        navList.append(createNavLink("Admin Dashboard", "admin.html", activePage));
+        navList.append(createNavLink("Add Internship", "add-internship.html", activePage));
+        navList.append(createNavLink("Manage Internships", "manage-internships.html", activePage));
+      } else if (role === "student") {
+        navList.append(createNavLink("My Dashboard", "dashboard.html", activePage));
+      }
+
+      navList.append(createNavLink("About", "about.html", activePage));
+
+      if (user) {
+        const li = document.createElement("li");
+        const logoutBtn = document.createElement("button");
+        logoutBtn.type = "button";
+        logoutBtn.className = "nav-link nav-logout-btn";
+        logoutBtn.textContent = "Logout";
+        logoutBtn.addEventListener("click", () => logout());
+        li.append(logoutBtn);
+        navList.append(li);
+      } else {
+        navList.append(createNavLink("Student Login", "login.html", activePage));
+      }
+    }
+
+    const footerNav = document.querySelector(".footer-nav");
+    if (footerNav) {
+      footerNav.replaceChildren();
+      const footerLinks = [
+        { label: "Home", href: "index.html" },
+        { label: "Browse Internships", href: "internships.html" },
+        role === "student"
+          ? { label: "My Dashboard", href: "dashboard.html" }
+          : role === "admin"
+          ? { label: "Admin Dashboard", href: "admin.html" }
+          : { label: "Student Login", href: "login.html" },
+        { label: "Admin Login", href: "admin-login.html" },
+        { label: "About", href: "about.html" }
+      ];
+      footerLinks.forEach((item) => {
+        const a = document.createElement("a");
+        a.href = item.href;
+        a.textContent = item.label;
+        footerNav.append(a);
+      });
+    }
+
+    // Preserve Home hero secondary button cleanly for each role
+    const heroSecondary = document.querySelector(".hero-button-secondary");
+    if (heroSecondary) {
+      if (role === "admin") {
+        heroSecondary.href = "add-internship.html";
+        heroSecondary.innerHTML = 'Add Internship <span aria-hidden="true">+</span>';
+      } else if (role === "student") {
+        heroSecondary.href = "dashboard.html";
+        heroSecondary.innerHTML = 'My Dashboard <span aria-hidden="true">→</span>';
+      } else {
+        heroSecondary.href = "login.html";
+        heroSecondary.innerHTML = 'Student Login <span aria-hidden="true">→</span>';
+      }
+    }
+
+    const featuredEmptyAdd = document.querySelector("#featured-empty a");
+    if (featuredEmptyAdd && role !== "admin") {
+      featuredEmptyAdd.href = "internships.html";
+      featuredEmptyAdd.textContent = "Browse Internships";
+    }
+  }
+
   applyTheme(getSavedTheme());
 
   function initNavigationAndTheme() {
     applyTheme(getSavedTheme());
+    renderAuthNavigation();
 
     const toggleBtn = document.querySelector("#theme-toggle");
     if (toggleBtn) {
@@ -99,6 +264,31 @@
     initNavigationAndTheme();
   }
 
+  async function refreshStoredSession() {
+    const session = getAuthSession();
+    const baseUrl = getApiBaseUrl();
+    if (!session || !session.refresh_token || !baseUrl) {
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${baseUrl}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || payload.success === false || !payload.data?.session) {
+        clearAuthSession();
+        return false;
+      }
+      setAuthSession(payload.data);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function apiRequest(endpoint, options = {}) {
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) {
@@ -109,16 +299,34 @@
       configError.errors = [];
       throw configError;
     }
+
     const url = `${baseUrl}${endpoint}`;
-    const config = {
+    const token = options.skipAuth ? "" : getAccessToken();
+
+    const buildConfig = (bearerToken) => ({
+      ...options,
       headers: {
         "Content-Type": "application/json",
+        ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}),
         ...(options.headers || {})
-      },
-      ...options
-    };
+      }
+    });
 
-    const response = await fetch(url, config);
+    let response = await fetch(url, buildConfig(token));
+
+    const isAuthEndpoint =
+      endpoint.startsWith("/auth/login") ||
+      endpoint.startsWith("/auth/signup") ||
+      endpoint.startsWith("/auth/admin/login") ||
+      endpoint.startsWith("/auth/refresh");
+
+    if (response.status === 401 && !options._retried && !options.skipAuth && !isAuthEndpoint) {
+      const refreshed = await refreshStoredSession();
+      if (refreshed) {
+        response = await fetch(url, buildConfig(getAccessToken()));
+      }
+    }
+
     let payload = null;
     try {
       payload = await response.json();
@@ -127,6 +335,9 @@
     }
 
     if (!response.ok || !payload || payload.success === false) {
+      if (response.status === 401 && !isAuthEndpoint) {
+        clearAuthSession();
+      }
       const error = new Error(
         (payload && payload.message) || `Request failed (${response.status})`
       );
@@ -136,6 +347,63 @@
     }
 
     return payload;
+  }
+
+  async function verifySessionWithServer() {
+    const token = getAccessToken();
+    if (!token) return null;
+
+    try {
+      const result = await apiRequest("/auth/me");
+      const user = result.data && result.data.user ? result.data.user : null;
+      if (user) {
+        const current = getAuthSession();
+        if (current) {
+          current.user = user;
+          try {
+            window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current));
+          } catch (_) {
+            // Ignore
+          }
+          renderAuthNavigation();
+        }
+      }
+      return user;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function logout(redirectTo = "index.html") {
+    try {
+      if (getAccessToken()) {
+        await apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+      }
+    } finally {
+      clearAuthSession();
+      window.location.href = redirectTo;
+    }
+  }
+
+  /**
+   * Protect pages that require a specific role ('student' or 'admin').
+   * Returns { authorized: true, user } or redirects/returns { authorized: false, reason }.
+   */
+  async function requirePageRole(expectedRole, options = {}) {
+    const loginUrl = options.loginUrl || (expectedRole === "admin" ? "admin-login.html" : "login.html");
+    const currentRelative = `${currentPageFile()}${window.location.search || ""}`;
+    const user = await verifySessionWithServer();
+
+    if (!user) {
+      window.location.href = `${loginUrl}?redirect=${encodeURIComponent(currentRelative)}`;
+      return { authorized: false, reason: "unauthenticated", user: null };
+    }
+
+    if (expectedRole && user.role !== expectedRole) {
+      return { authorized: false, reason: "forbidden", user };
+    }
+
+    return { authorized: true, reason: "ok", user };
   }
 
   function createMetaItem(value) {
@@ -314,7 +582,7 @@
     if (applicantName.length < 2 || applicantName.length > 120) {
       errors.push("Your name must be between 2 and 120 characters.");
     }
-    if (!EMAIL_REGEX.test(applicantEmail) || applicantEmail.length > 180) {
+    if (applicantEmail && (!EMAIL_REGEX.test(applicantEmail) || applicantEmail.length > 180)) {
       errors.push("Please enter a valid email address.");
     }
     if (relevantSkills.length < 2 || relevantSkills.length > 300) {
@@ -357,13 +625,37 @@
     }
   }
 
+  function getStatusBadgeClass(status) {
+    switch (status) {
+      case "Accepted":
+        return "status-pill status-accepted";
+      case "Rejected":
+        return "status-pill status-rejected";
+      case "Under Review":
+        return "status-pill status-review";
+      default:
+        return "status-pill status-pending";
+    }
+  }
+
   window.FirstStep = {
     getApiBaseUrl,
     apiRequest,
+    getAuthSession,
+    setAuthSession,
+    clearAuthSession,
+    getAccessToken,
+    getCurrentUser,
+    verifySessionWithServer,
+    requirePageRole,
+    logout,
+    sanitizeRedirectUrl,
+    renderAuthNavigation,
     createInternshipCard,
     formatDate,
     validateInternshipForm,
     validateRegistrationForm,
-    showStatusBanner
+    showStatusBanner,
+    getStatusBadgeClass
   };
 })();

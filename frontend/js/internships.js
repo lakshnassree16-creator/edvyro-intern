@@ -58,8 +58,14 @@
   async function loadDomains() {
     try {
       const result = await window.FirstStep.apiRequest("/internships/meta");
-      const domains = Array.isArray(result.data?.domains) ? result.data.domains : [];
-      populateDomainControls(domains);
+      const activeDomains = Array.isArray(result.data?.domains) ? result.data.domains : [];
+      const supported = Array.isArray(result.data?.supportedCategories)
+        ? result.data.supportedCategories
+        : [];
+      const merged = Array.from(new Set([...supported, ...activeDomains])).sort((a, b) =>
+        a.localeCompare(b)
+      );
+      populateDomainControls(merged);
     } catch (error) {
       console.error("Failed to load domain metadata:", error);
     }
@@ -260,6 +266,9 @@
       });
 
       if (elements.detailEditLink) {
+        const currentUser = window.FirstStep.getCurrentUser();
+        const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+        elements.detailEditLink.hidden = !isAdmin;
         elements.detailEditLink.href = `manage-internships.html?edit=${encodeURIComponent(item.id)}`;
       }
     } catch (error) {
@@ -278,15 +287,31 @@
 
   async function openRegisterModalById(id) {
     try {
+      const user = await window.FirstStep.verifySessionWithServer();
+      if (!user) {
+        window.location.href = `login.html?redirect=${encodeURIComponent(
+          `internships.html?register=${id}`
+        )}`;
+        return;
+      }
       const result = await window.FirstStep.apiRequest(`/internships/${encodeURIComponent(id)}`);
-      openRegisterModal(result.data);
+      await openRegisterModal(result.data, user);
     } catch (error) {
       console.error("Failed to fetch internship for registration:", error);
     }
   }
 
-  function openRegisterModal(item) {
+  async function openRegisterModal(item, verifiedUser = null) {
     if (!item) return;
+
+    const user = verifiedUser || (await window.FirstStep.verifySessionWithServer());
+    if (!user) {
+      window.location.href = `login.html?redirect=${encodeURIComponent(
+        `internships.html?register=${item.id}`
+      )}`;
+      return;
+    }
+
     lastFocusedEl = document.activeElement;
     state.selectedInternship = item;
     elements.detailModal.hidden = true;
@@ -295,10 +320,35 @@
     elements.registerStatus.hidden = true;
     elements.registerRoleTitle.textContent = item.title;
     elements.registerRoleMeta.textContent = `${item.company} • ${item.domain} • ${item.mode} (${item.location})`;
-    elements.registerModal.hidden = false;
 
     const nameInput = elements.registerForm.elements.applicant_name;
-    if (nameInput) nameInput.focus();
+    const emailInput = elements.registerForm.elements.applicant_email;
+
+    if (user.role === "admin") {
+      elements.registerModal.hidden = false;
+      elements.registerForm.hidden = true;
+      window.FirstStep.showStatusBanner(
+        elements.registerStatus,
+        "error",
+        "Student account required to apply.",
+        ["Administrator accounts cannot submit student internship applications."]
+      );
+      return;
+    }
+
+    elements.registerForm.hidden = false;
+    if (nameInput && user.full_name) {
+      nameInput.value = user.full_name;
+    }
+    if (emailInput && user.email) {
+      emailInput.value = user.email;
+      emailInput.readOnly = true;
+    }
+
+    elements.registerModal.hidden = false;
+
+    const skillsInput = elements.registerForm.elements.relevant_skills;
+    if (skillsInput) skillsInput.focus();
   }
 
   function closeRegisterModal() {
@@ -345,28 +395,60 @@
       elements.registerSubmitBtn.textContent = "Submitting…";
 
       try {
-        const result = await window.FirstStep.apiRequest(
-          `/internships/${encodeURIComponent(state.selectedInternship.id)}/register`,
-          {
-            method: "POST",
-            body: JSON.stringify(validation.payload)
-          }
-        );
+        const result = await window.FirstStep.apiRequest("/applications", {
+          method: "POST",
+          body: JSON.stringify({
+            internship_id: state.selectedInternship.id,
+            applicant_name: validation.payload.applicant_name,
+            relevant_skills: validation.payload.relevant_skills,
+            note: validation.payload.note
+          })
+        });
+
+        const details = [];
+        if (result.data && result.data.email_note) {
+          details.push(result.data.email_note);
+        }
+        details.push("You can view and track this application in My Dashboard.");
 
         window.FirstStep.showStatusBanner(
           elements.registerStatus,
           "success",
-          result.message || "Registration submitted successfully."
+          result.message || "Application submitted successfully.",
+          details
         );
+
+        const viewAppsLink = document.createElement("a");
+        viewAppsLink.href = "dashboard.html";
+        viewAppsLink.className = "btn-secondary btn-sm";
+        viewAppsLink.style.marginTop = "10px";
+        viewAppsLink.textContent = "Go to My Applications →";
+        elements.registerStatus.append(viewAppsLink);
+
         elements.registerForm.reset();
+        const user = window.FirstStep.getCurrentUser();
+        if (user) {
+          if (elements.registerForm.elements.applicant_name && user.full_name) {
+            elements.registerForm.elements.applicant_name.value = user.full_name;
+          }
+          if (elements.registerForm.elements.applicant_email && user.email) {
+            elements.registerForm.elements.applicant_email.value = user.email;
+          }
+        }
       } catch (error) {
+        if (error.status === 401) {
+          window.location.href = `login.html?redirect=${encodeURIComponent(
+            `internships.html?register=${state.selectedInternship.id}`
+          )}`;
+          return;
+        }
         window.FirstStep.showStatusBanner(
           elements.registerStatus,
           "error",
-          error.message || "Could not submit registration.",
+          error.message || "Could not submit application.",
           error.errors && error.errors.length > 0
             ? error.errors
-            : ["Ensure the backend server is running and connected to PostgreSQL."]
+            : ["Ensure you are signed in as a student and connected to the API server."]
         );
       } finally {
         elements.registerSubmitBtn.disabled = false;

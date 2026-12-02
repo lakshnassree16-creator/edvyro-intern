@@ -368,9 +368,32 @@
 
   const params = new URLSearchParams(window.location.search);
   const editId = params.get("edit");
+  const toolbar = document.querySelector(".manage-toolbar");
 
-  loadInternships();
-  if (editId && /^\d+$/.test(editId)) {
-    openEditModal(editId);
-  }
+  (async function guardAdminManage() {
+    if (toolbar) toolbar.hidden = true;
+    elements.list.replaceChildren();
+
+    const authCheck = await window.FirstStep.requirePageRole("admin", {
+      loginUrl: "admin-login.html"
+    });
+
+    if (!authCheck.authorized) {
+      if (authCheck.reason === "forbidden") {
+        window.FirstStep.showStatusBanner(
+          elements.statusBanner,
+          "error",
+          "Administrator access required.",
+          ["Students cannot edit or delete internship listings."]
+        );
+      }
+      return;
+    }
+
+    if (toolbar) toolbar.hidden = false;
+    loadInternships();
+    if (editId && /^\d+$/.test(editId)) {
+      openEditModal(editId);
+    }
+  })();
 })();

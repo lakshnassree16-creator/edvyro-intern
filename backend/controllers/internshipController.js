@@ -1,6 +1,19 @@
 const db = require("../config/db");
 
 const ALLOWED_MODES = ["Remote", "Hybrid", "On-site"];
+const SUPPORTED_CATEGORIES = [
+  "Frontend Development",
+  "Full Stack Development",
+  "Backend Development",
+  "Cyber Security",
+  "Data Analytics",
+  "AI/ML",
+  "Cloud Computing",
+  "UI/UX Design",
+  "Java Development",
+  "Python Development",
+  "Mobile App Development"
+];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -204,7 +217,8 @@ async function getInternshipMeta(req, res, next) {
       data: {
         totalInternships: stats.total_internships,
         totalOpenings: stats.total_openings,
-        domains
+        domains,
+        supportedCategories: SUPPORTED_CATEGORIES
       }
     });
   } catch (err) {
@@ -358,10 +372,12 @@ async function createInternship(req, res, next) {
       });
     }
 
+    const createdBy = req.user && req.user.id ? req.user.id : null;
+
     const result = await db.query(
-      `INSERT INTO internships (title, company, domain, location, mode, duration, skills, description, openings)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING id, title, company, domain, location, mode, duration, skills, description, openings, created_at, updated_at`,
+      `INSERT INTO internships (title, company, domain, location, mode, duration, skills, description, openings, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       RETURNING id, title, company, domain, location, mode, duration, skills, description, openings, created_by, created_at, updated_at`,
       [
         sanitized.title,
         sanitized.company,
@@ -371,7 +387,8 @@ async function createInternship(req, res, next) {
         sanitized.duration,
         sanitized.skills,
         sanitized.description,
-        sanitized.openings
+        sanitized.openings,
+        createdBy
       ]
     );
 
